@@ -78,7 +78,6 @@ in {
       gping
       gnumake
       inetutils
-      igrep
       jq
       kmon
       libsmbios
