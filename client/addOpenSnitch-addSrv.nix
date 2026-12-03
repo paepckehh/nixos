@@ -19,24 +19,6 @@
     ############################
     ## ALLOW DEV LOCAL SERVER ##
     ############################
-    authelia = {
-      created = infra.wg.ts.create;
-      updated = infra.wg.ts.create;
-      precedence = false;
-      nolog = false;
-      name = "authelia";
-      enabled = true;
-      action = "allow";
-      duration = "always";
-      operator = {
-        data = "authelia";
-        # data = "${lib.getBin pkgs.authelia}/bin/authelia";
-        list = null;
-        type = "simple";
-        sensitive = false;
-        operand = "process.path";
-      };
-    };
     bind = {
       created = infra.wg.ts.create;
       updated = infra.wg.ts.create;
@@ -82,40 +64,6 @@
       duration = "always";
       operator = {
         data = "${lib.getBin pkgs.ncps}/bin/.ncps-wrapped";
-        list = null;
-        type = "simple";
-        sensitive = false;
-        operand = "process.path";
-      };
-    };
-    maddy = {
-      created = infra.wg.ts.create;
-      updated = infra.wg.ts.create;
-      precedence = false;
-      nolog = false;
-      name = "maddy";
-      enabled = true;
-      action = "allow";
-      duration = "always";
-      operator = {
-        data = "${lib.getBin pkgs.maddy}/bin/maddy";
-        list = null;
-        type = "simple";
-        sensitive = false;
-        operand = "process.path";
-      };
-    };
-    ollama = {
-      created = infra.wg.ts.create;
-      updated = infra.wg.ts.create;
-      precedence = false;
-      nolog = false;
-      name = "ollam";
-      enabled = true;
-      action = "allow";
-      duration = "always";
-      operator = {
-        data = "${lib.getBin pkgs.ollama}/bin/ollama";
         list = null;
         type = "simple";
         sensitive = false;

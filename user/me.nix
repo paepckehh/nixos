@@ -41,7 +41,8 @@
     users = {
       me = {
         home = {
-          stateVersion = config.system.nixos.release;
+          # stateVersion = config.system.nixos.release;
+          stateVersion = "26.11";
           enableNixpkgsReleaseCheck = false;
           homeDirectory = "/home/me";
           keyboard.layout = "us,de";
