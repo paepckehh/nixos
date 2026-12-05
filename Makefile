@@ -41,8 +41,7 @@ YUBIMP:=/nix/persist/home/mp/.config/Yubico
 #
 # gitops subdirs:
 # ls | xargs -I{} git -C {} gc --aggressive
-#
-#
+# 
 
 ###########
 # GENERIC #
@@ -68,6 +67,18 @@ info-iso-installer:
 	
 info-image:
 	$(SUDO) nixos-rebuild build-image --flake $(OSFLAKE)  || true
+
+profile-show:
+	$(SUDO) -v || exit 1
+	$(SUDO) nixos-rebuild list-generations 
+
+profile-switch:
+	$(SUDO) -v || exit 1
+	$(SUDO) nix-env -p /nix/var/nix/profiles/system --switch-generation "$$(nixos-rebuild list-generations | fzf --header-lines=1 | awk '{print $$1}')" && $(SUDO) /nix/var/nix/profiles/system/bin/switch-to-configuration switch && echo "Switch done; reboot recommended!"
+
+profile-boot:
+	$(SUDO) -v || exit 1
+	$(SUDO) nix-env -p /nix/var/nix/profiles/system --switch-generation "$$(nixos-rebuild list-generations | fzf --header-lines=1 | awk '{print $$1}')" && $(SUDO) /nix/var/nix/profiles/system/bin/switch-to-configuration boot && echo "Boot generation set; reboot to use it."
 
 
 ####################
