@@ -49,11 +49,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796271879,
-        "narHash": "sha256-6Z1TGu7XPMSZEXnRZM9VyoWw6y3qiJp6RNUXbZVXj48=",
+        "lastModified": 1796442876,
+        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
         "ref": "master",
-        "rev": "2804134ce5809d705ea299e4f98ad4552b065788",
-        "revCount": 7672,
+        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
+        "revCount": 7675,
         "type": "git",
         "url": "https://git-mirror.home.corp/nix-community/home-manager"
       },
