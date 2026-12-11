@@ -41,7 +41,6 @@ YUBIMP:=/nix/persist/home/mp/.config/Yubico
 #
 # gitops subdirs:
 # ls | xargs -I{} git -C {} gc --aggressive
-# 
 
 ###########
 # GENERIC #
