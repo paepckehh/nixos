@@ -1,0 +1,44 @@
+#!/bin/sh
+# /home/me/projects/sonicrush (KEEP IT OFFLINE / PRIVATE / DO NOT LEAK)
+source /etc/nixos/doc/go/go.env
+export CRUSH_ENABLE_SONICRUSH=1
+export CRUSH_DISABLE_METRICS=1
+export DISABLE_METRICS=1
+export DO_NOT_TRACK=1
+export APIFAKE="!!Fake!!Fake!!" # replace with real one
+export OPENROUTER_API_KEY="sk-or-v1-...." # replace with real one
+provider add aiworker02 --type omlx --base-url "http://10.20.6.242:11434/v1" --api-key $API
+provider add aiworker03 --type omlx --base-url "http://10.20.6.243:11434/v1" --api-key $API
+provider add aiworker04 --type omlx --base-url "http://10.20.6.244:11434/v1" --api-key $API
+models add small aiworker04
+models add large aiworker04
+permissions allow "curl view ls grep edit write multiedit bash rg jq python python3 fetch agentic_fetch allow lsp lsp_replace lsp_replace_symbol"
+lsp add go --command "/run/current-system/sw/bin/gopls"
+lsp add typescript --command "/run/current-system/sw/bin/typescript-language-server" --args "stdio"
+lsp add nix --command "/run/current-system/sw/bin/nil"
+lsp add bash --command "/run/cyrrent-system/sw/bin/bash-language-server" --args "start"
+mcp add context7 --type "http" --url "https://mcp.context7.com/mcp" --timeout 260
+mcp add grep_app --type "http" --url "https://mcp.grep.app" --timeout 260
+mcp add deepwiki --type "http" --url "https://mcp.deepwiki.com/mcp" --timeout 260
+option ui compact false
+option ui completions-max-depth 5
+option ui completions-max-items 200
+option ui diff unified
+option ui scrollbar always
+option ui transparent false
+option progress true
+option request-timeout 900
+option auto-summarize-threshold 80
+option compaction tail-tokens 50000
+option compaction observe-memory true
+option compaction prune-tool-results true
+option attribution-trailer-style none
+option attribution-generated-with false
+option skill-path "$HOME/.config/crush/skills"
+option skill-path "$HOME/.config/crush/cc-skills-golang/skills"
+option skill-path "$HOME/.config/crush/ui-ux-pro-max-skill/.claude/skills"
+# git clone --depth 1 https://github.com/dietrichgebert/ponytail
+# git clone --depth 1 https://github.com/anthropics/skills anthropics
+# git clone --depth 1 https://github.com/samber/cc-skills-golang cc-golang
+# git clone --depth 1 https://github.com/nextlevelbuilder/ui-ux-pro-max-skill ui-ux
+# git clone --depth 1 https://github.com/Leonxlnx/taste-skill taste
