@@ -32,6 +32,32 @@ lib.mkMerge [
           bind_address = infra.localhost.ip;
           secret_key = "start"; # corp intranet mode
         };
+        engines = [
+          {
+            name = "brave";
+            disabled = true;
+          }
+          {
+            name = "brave.images";
+            disabled = true;
+          }
+          {
+            name = "brave.videos";
+            disabled = true;
+          }
+          {
+            name = "brave.news";
+            disabled = true;
+          }
+          {
+            name = "brave.goggles";
+            disabled = true;
+          }
+          {
+            name = "braveapi";
+            disabled = true;
+          }
+        ];
         proxies = infra.proxies;
         faviconsSettings = {
           favicons = {
