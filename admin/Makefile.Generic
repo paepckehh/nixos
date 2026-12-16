@@ -6,8 +6,9 @@
 #################
 # -=# SETUP #=- #
 #################
-TARGET_NET=$(ADMIN_NET)
+SUDO=sudo
 FASTFETCH=fastfetch
+TARGET_NET?=$(ADMIN_NET)
 ADMIN_ROUTE_EXISTS?=$(shell ip route show $(ADMIN_ROUTE) 2>/dev/null | grep -q . && echo yes || echo no) 
 OFFICE_ROUTE_EXISTS?=$(shell ip route show $(OFFICE_ROUTE) 2>/dev/null | grep -q . && echo yes || echo no) 
 
@@ -26,9 +27,13 @@ yubikey.info:
 	ykman info	
 
 kill.routes:
-	sudo ip r del $(ADMIN_ROUTE)  > /dev/null 2>&1 || true
-	sudo ip r del $(OFFICE_ROUTE) > /dev/null 2>&1 || true
-	sudo ip r del $(LEGACY_ROUTE) > /dev/null 2>&1 || true
+	$(SUDO) ip r del $(ADMIN_ROUTE)  > /dev/null 2>&1 || true
+	$(SUDO) ip r del $(OFFICE_ROUTE) > /dev/null 2>&1 || true
+	$(SUDO) ip r del $(LEGACY_ROUTE) > /dev/null 2>&1 || true
+
+portal: wg-stop
+	xdg-open http://$$(ip --oneline route get 1.1.1.1 | awk '{print $$3}') 
+	$(SUDO) systemctl restart systemd-resolved
 
 ####################################
 # -=# ACTION SPECIAL SHORTCUTS #=- #
@@ -70,17 +75,19 @@ borg15:
 # -=# ACTION CENTRAL LOG VIEW #=- #
 ###################################
 log.console:
-	LOGCMD="'sudo tail --lines=250 -f /var/syslog-ng/console.txt' | bat -f -l syslog --paging never" make -s intern-log
+	LOGCMD="'$(SUDO) tail --lines=250 -f /var/syslog-ng/console.txt' | bat -f -l syslog --paging never" make -s intern-log
 log.console.err:
-	LOGCMD="'sudo tail --lines=250 -f /var/syslog-ng/console-err.txt' | bat -f -l syslog --paging never" make -s intern-log
+	LOGCMD="'$(SUDO) tail --lines=250 -f /var/syslog-ng/console-err.txt' | bat -f -l syslog --paging never" make -s intern-log
 log.console.crit:
-	LOGCMD="'sudo tail --lines=250 -f /var/syslog-ng/console-crit.txt' | bat -f -l syslog --paging never" make -s intern-log
+	LOGCMD="'$(SUDO) tail --lines=250 -f /var/syslog-ng/console-crit.txt' | bat -f -l syslog --paging never" make -s intern-log
 log.hostwatch:
-	LOGCMD="'sudo tail --lines=2500 -f /var/syslog-ng/console-hostwatch.txt' | bat -f -l syslog --paging never" make -s intern-log
+	LOGCMD="'$(SUDO) tail --lines=2500 -f /var/syslog-ng/console-hostwatch.txt' | bat -f -l syslog --paging never" make -s intern-log
 log.newstation:
-	LOGCMD="'sudo tail --lines=2500 -f /var/syslog-ng/console-newstation.txt' | bat -f -l syslog --paging never" make -s intern-log
+	LOGCMD="'$(SUDO) tail --lines=2500 -f /var/syslog-ng/console-newstation.txt' | bat -f -l syslog --paging never" make -s intern-log
 log.keycard:
-	LOGCMD="'sudo tail --lines=2500 -f /var/syslog-ng/console.txt' | grep pcscid | bat -f -l syslog --paging never" make -s intern-log
+	LOGCMD="'$(SUDO) tail --lines=2500 -f /var/syslog-ng/console.txt' | grep -i pcscid | bat -f -l syslog --paging never" make -s intern-log
+log.incas:
+	LOGCMD="'$(SUDO) tail --lines=2500 -f /var/syslog-ng/console.txt' | grep -i -e 'incas' -e 'intracall' -e 'cisco' -e 'dibsw-icdb-22-101' | bat -f -l syslog --paging never" make -s intern-log
 
 #################################
 # -=# SSH SESSION SHORTCUTS #=- #
@@ -90,11 +97,11 @@ crush:
 skynet:
 	TID=$(SKYNET) make -s intern-opsssh
 boje01:
-	TID=$(BOJE01) TARGET_NET=$(USER_NET) make -s intern-opsssh
+	TID=$(BOJE01) TARGET_NET=$(CLIENT_NET) make -s intern-opsssh
 boje02:
-	TID=$(BOJE02) TARGET_NET=$(USER_NET) make -s intern-opsssh
+	TID=$(BOJE02) TARGET_NET=$(CLIENT_NET) make -s intern-opsssh
 boje03:
-	TID=$(BOJE03) TARGET_NET=$(USER_NET) make -s intern-opsssh
+	TID=$(BOJE03) TARGET_NET=$(CLIENT_NET) make -s intern-opsssh
 ops:
 	TID=$(OPS_TID) make -s intern-opsssh
 ops1:
@@ -158,15 +165,15 @@ ssh.boje03: boje03
 # -=# SERVER STATUS INFO #=- #
 ##############################
 info.crush:
-	TID=$(CRUSH)  TARGET_NET=$(USER_NET) ADMIN_ID=$(USR) make -s intern-info
+	TID=$(CRUSH)  TARGET_NET=$(CLIENT_NET) ADMIN_ID=$(USR) make -s intern-info
 info.skynet:
-	TID=$(SKYNET) TARGET_NET=$(USER_NET) make -s intern-info
+	TID=$(SKYNET) TARGET_NET=$(CLIENT_NET) make -s intern-info
 info.boje01:
-	TID=$(BOJE01) TARGET_NET=$(USER_NET) make -s intern-info
+	TID=$(BOJE01) TARGET_NET=$(CLIENT_NET) make -s intern-info
 info.boje02:
-	TID=$(BOJE02) TARGET_NET=$(USER_NET) make -s intern-info
+	TID=$(BOJE02) TARGET_NET=$(CLIENT_NET) make -s intern-info
 info.boje03:
-	TID=$(BOJE03) TARGET_NET=$(USER_NET) make -s intern-info
+	TID=$(BOJE03) TARGET_NET=$(CLIENT_NET) make -s intern-info
 info.ops:
 	TID=$(OPS_TID) make -s intern-info
 info.ops1:
@@ -192,7 +199,7 @@ info.ops8:
 wg-start: wg-start-admin wg-start-office
 wg-stop:  wg-stop-admin wg-stop-office
 wg-status:
-	sudo wg show
+	$(SUDO) wg show
 wg-start-admin:
 	CHECK=ADMIN make -s intern-start-check-routing
 wg-stop-admin:
@@ -229,9 +236,9 @@ intern-init-info:
 intern-info:
 	PORT=$(PORT_SSH) RCMD=$(FASTFETCH) make -s intern-ssh
 intern-hardening:
-	sudo -v || exit 1 # check
-	sudo modprobe wireguard # may need this
-	echo 1 | sudo tee /proc/sys/kernel/modules_disabled > /dev/null # final, reboot to re-enable
+	$(SUDO) -v || exit 1 # check
+	$(SUDO) modprobe wireguard # may need this
+	echo 1 | $(SUDO) tee /proc/sys/kernel/modules_disabled > /dev/null # final, reboot to re-enable
 intern-opsssh:
 	PORT=$(PORT_SSH) make -s intern-ssh
 intern-borgssh:
@@ -243,7 +250,7 @@ intern-log:
 	@echo && echo && echo && echo -e "==========>    \033[48;5;57m Touch YubiKey NOW to start LogSTREAM! \033[0m    <==========" && echo && echo && echo
 	ssh -p $(PORT_SSH) $(ADMIN_ID)@$(TARGET_NET).$(LOG_TID) $(LOGCMD)
 intern-ssh: 
-	sudo -v || exit 1 # check
+	$(SUDO) -v || exit 1 # check
 	CHECK=ADMIN make -s intern-start-check-routing
 	while ! ping -c 1 -n -w 1 $(TARGET_NET).$(TID) &> /dev/null; do
 		echo -n .
@@ -283,7 +290,7 @@ rekey.import:
 	@echo "Please enter 2x enter - or - if requested your yubikey pin"	
 	$(STORE) import $(WG_YUBI_$(CHECK)_PK)   $(KEYGENDIR)/$(CHECK)-e.pk   --device $(YUBIKEY_SERIAL) || exit 1
 	$(STORE) import $(WG_YUBI_$(CHECK)_PSK)  $(KEYGENDIR)/$(CHECK)-e.psk  --device $(YUBIKEY_SERIAL) || exit 1
-	sudo rm -rf $(KEYGENDIR)/$(CHECK).pk
+	$(SUDO) rm -rf $(KEYGENDIR)/$(CHECK).pk
 	@echo && echo && echo
 	@echo "# Private Key [PK] and PreShared Key [PSK] import done."
 	@echo "# YubiKey: $(YUBIKEY_SERIAL)"
@@ -296,17 +303,16 @@ rekey.import:
 	cat $(KEYGENDIR)/$(CHECK).psk && echo && echo
 	@echo "# $(CHECK) Public Key [$(CHECK)-PUB]"
 	cat $(KEYGENDIR)/$(CHECK).pub && echo && echo && echo
-	sudo rm -rf $(KEYGENDIR)/*
+	$(SUDO) rm -rf $(KEYGENDIR)/*
 	@echo && echo && echo && echo 
 WGDIR?=~/.keyguard-$(SITE)
 intern-stop-routing: intern-init-info
-	if [ ! -e $(WGDIR)/$(CHECK).conf ]; then 
-		echo "WireGUARD STOP ERROR: unable to access config file $(WGDIR)/$(CHECK).conf"
-		exit 1
+	if [ -e $(WGDIR)/$(CHECK).conf ]; then 
+	        wg-quick down $(WGDIR)/$(CHECK).conf > /dev/null 2>&1  || true
+		rm -rf $(WGDIR)/$(CHECK).conf > /dev/null 2>&1 || true
 	fi
-	wg-quick down $(WGDIR)/$(CHECK).conf > /dev/null 2>&1  || true
-	rm -rf $(WGDIR)/$(CHECK).conf > /dev/null 2>&1 || true
-	echo "WireGUARD Route $(CHECK) stopped via $(WGDIR)/$(CHECK).conf" && echo && echo
+	$(SUDO) systemctl restart systemd-resolved
+	echo "WireGUARD Route $(CHECK) stopped via $(WGDIR)/$(CHECK).conf" && echo
 intern-start-check-routing: intern-init-info
 	ssh-add $(ADMIN_SSH_SMARTCARD)
 	if [ $($(CHECK)_ROUTE_EXISTS) == "yes" ] ; then
@@ -319,10 +325,10 @@ intern-start-check-routing: intern-init-info
 		wg-quick down $(WGDIR)/$(CHECK).conf > /dev/null 2>&1 
 	fi
 	ykman info --device $(YUBIKEY_SERIAL) > /dev/null || exit 1
-	sudo mkdir -p $(WGDIR)
-	sudo chmod 770 $(WGDIR)
-	sudo chmod -R 660 $(WGDIR)/*
-	sudo chown -R $(ADMIN_ID):0 $(WGDIR) 
+	$(SUDO) mkdir -p $(WGDIR)
+	$(SUDO) chmod 770 $(WGDIR)
+	$(SUDO) chmod -R 660 $(WGDIR)/*
+	$(SUDO) chown -R $(ADMIN_ID):0 $(WGDIR) 
 	echo "[Interface]" 					>  $(WGDIR)/$(CHECK).conf
 	echo "Address = $($(CHECK)_WG_NET).$(MYIP)/32" 		>> $(WGDIR)/$(CHECK).conf
 	echo "DNS = $($(CHECK)_DNS)"				>> $(WGDIR)/$(CHECK).conf
@@ -336,23 +342,23 @@ intern-start-check-routing: intern-init-info
 	else 
 		echo "AllowedIPs = $($(CHECK)_ROUTE),$($(CHECK)_WG_ADD)" >> $(WGDIR)/$(CHECK).conf
 	fi	
-	sudo chmod -R 660 $(WGDIR)/*
-	sudo chown -R $(ADMIN_ID):0 $(WGDIR) 
+	$(SUDO) chmod -R 660 $(WGDIR)/*
+	$(SUDO) chown -R $(ADMIN_ID):0 $(WGDIR) 
 	if [ ! -e $(WGDIR)/$(CHECK).conf ]; then 
 			echo "ERROR =>  unable to create/access config file $(WGDIR)/$(CHECK).conf"
 			exit 1
 	fi
 	wg-quick up $(WGDIR)/$(CHECK).conf
-	sudo mkdir -p $(WGDIR)/keys-$(CHECK)
-	sudo mount -t tmpfs tmpfs $(WGDIR)/keys-$(CHECK) || exit 1
-	sudo chmod -R 700 $(WGDIR)/keys-$(CHECK) || exit 1
-	$(STORE) export $(WG_YUBI_$(CHECK)_PK)  - --device $(YUBIKEY_SERIAL) | $(ENC) -d -a | $(ENC) -d -chacha20 -K $(SITE_UID) -iv $(WG_IV) | sudo tee $(WGDIR)/keys-$(CHECK)/pk > /dev/null  
-	$(STORE) export $(WG_YUBI_$(CHECK)_PSK) - --device $(YUBIKEY_SERIAL) | $(ENC) -d -a | $(ENC) -d -chacha20 -K $(SITE_UID) -iv $(WG_IV) | sudo tee $(WGDIR)/keys-$(CHECK)/psk > /dev/null 
-	sudo wg set $(CHECK) private-key $(WGDIR)/keys-$(CHECK)/pk
-	sudo wg set $(CHECK) peer $($(CHECK)_WG_PUBLIC) preshared-key $(WGDIR)/keys-$(CHECK)/psk
-	sudo umount -f $(WGDIR)/keys-$(CHECK) || echo "################ PANIC: unable to unmount in-memory keystore!"
-	sudo umount -f $(WGDIR)/keycs-$(CHECK) > /dev/null 2>&1  # catch-all old
-	sudo rm -rf $(WGDIR)/keys-$(CHECK)/*
-	sudo rm -rf $(WGDIR)/keys-$(CHECK)
-	sudo systemctl restart systemd-resolved.service
+	$(SUDO) mkdir -p $(WGDIR)/keys-$(CHECK)
+	$(SUDO) mount -t tmpfs tmpfs $(WGDIR)/keys-$(CHECK) || exit 1
+	$(SUDO) chmod -R 700 $(WGDIR)/keys-$(CHECK) || exit 1
+	$(STORE) export $(WG_YUBI_$(CHECK)_PK)  - --device $(YUBIKEY_SERIAL) | $(ENC) -d -a | $(ENC) -d -chacha20 -K $(SITE_UID) -iv $(WG_IV) | $(SUDO) tee $(WGDIR)/keys-$(CHECK)/pk > /dev/null  
+	$(STORE) export $(WG_YUBI_$(CHECK)_PSK) - --device $(YUBIKEY_SERIAL) | $(ENC) -d -a | $(ENC) -d -chacha20 -K $(SITE_UID) -iv $(WG_IV) | $(SUDO) tee $(WGDIR)/keys-$(CHECK)/psk > /dev/null 
+	$(SUDO) wg set $(CHECK) private-key $(WGDIR)/keys-$(CHECK)/pk
+	$(SUDO) wg set $(CHECK) peer $($(CHECK)_WG_PUBLIC) preshared-key $(WGDIR)/keys-$(CHECK)/psk
+	$(SUDO) umount -f $(WGDIR)/keys-$(CHECK) || echo "################ PANIC: unable to unmount in-memory keystore!"
+	$(SUDO) umount -f $(WGDIR)/keycs-$(CHECK) > /dev/null 2>&1  # catch-all old
+	$(SUDO) rm -rf $(WGDIR)/keys-$(CHECK)/*
+	$(SUDO) rm -rf $(WGDIR)/keys-$(CHECK)
+	$(SUDO) systemctl restart systemd-resolved.service
 	echo && echo 
