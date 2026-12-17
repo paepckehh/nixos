@@ -7,6 +7,8 @@
 # -=# SETUP #=- #
 #################
 SUDO=sudo
+CHMOD?=$(SUDO) chmod
+CHOWN?=$(SUDO) chown
 FASTFETCH=fastfetch
 TARGET_NET?=$(ADMIN_NET)
 ADMIN_ROUTE_EXISTS?=$(shell ip route show $(ADMIN_ROUTE) 2>/dev/null | grep -q . && echo yes || echo no) 
@@ -326,9 +328,10 @@ intern-start-check-routing: intern-init-info
 	fi
 	ykman info --device $(YUBIKEY_SERIAL) > /dev/null || exit 1
 	$(SUDO) mkdir -p $(WGDIR)
-	$(SUDO) chmod 770 $(WGDIR)
-	$(SUDO) chmod -R 660 $(WGDIR)/*
-	$(SUDO) chown -R $(ADMIN_ID):0 $(WGDIR) 
+	$(CHMOD) 770 $(WGDIR)
+	touch $(WGDIR)/keep
+	$(CHMOD) -R 660 $(WGDIR)/*
+	$(CHOWN) -R $(ADMIN_ID):0 $(WGDIR) 
 	echo "[Interface]" 					>  $(WGDIR)/$(CHECK).conf
 	echo "Address = $($(CHECK)_WG_NET).$(MYIP)/32" 		>> $(WGDIR)/$(CHECK).conf
 	echo "DNS = $($(CHECK)_DNS)"				>> $(WGDIR)/$(CHECK).conf
@@ -342,8 +345,8 @@ intern-start-check-routing: intern-init-info
 	else 
 		echo "AllowedIPs = $($(CHECK)_ROUTE),$($(CHECK)_WG_ADD)" >> $(WGDIR)/$(CHECK).conf
 	fi	
-	$(SUDO) chmod -R 660 $(WGDIR)/*
-	$(SUDO) chown -R $(ADMIN_ID):0 $(WGDIR) 
+	$(CHMOD) -R 660 $(WGDIR)/*
+	$(CHOWN) -R $(ADMIN_ID):0 $(WGDIR) 
 	if [ ! -e $(WGDIR)/$(CHECK).conf ]; then 
 			echo "ERROR =>  unable to create/access config file $(WGDIR)/$(CHECK).conf"
 			exit 1
@@ -351,7 +354,7 @@ intern-start-check-routing: intern-init-info
 	wg-quick up $(WGDIR)/$(CHECK).conf
 	$(SUDO) mkdir -p $(WGDIR)/keys-$(CHECK)
 	$(SUDO) mount -t tmpfs tmpfs $(WGDIR)/keys-$(CHECK) || exit 1
-	$(SUDO) chmod -R 700 $(WGDIR)/keys-$(CHECK) || exit 1
+	$(CHMOD) -R 700 $(WGDIR)/keys-$(CHECK) || exit 1
 	$(STORE) export $(WG_YUBI_$(CHECK)_PK)  - --device $(YUBIKEY_SERIAL) | $(ENC) -d -a | $(ENC) -d -chacha20 -K $(SITE_UID) -iv $(WG_IV) | $(SUDO) tee $(WGDIR)/keys-$(CHECK)/pk > /dev/null  
 	$(STORE) export $(WG_YUBI_$(CHECK)_PSK) - --device $(YUBIKEY_SERIAL) | $(ENC) -d -a | $(ENC) -d -chacha20 -K $(SITE_UID) -iv $(WG_IV) | $(SUDO) tee $(WGDIR)/keys-$(CHECK)/psk > /dev/null 
 	$(SUDO) wg set $(CHECK) private-key $(WGDIR)/keys-$(CHECK)/pk
