@@ -1,6 +1,6 @@
 {
   pkgs ? import ./. {config.allowBroken = true;},
-  maintainer ? "dawidd6",
+  maintainer ? "dawidd6x",
 }:
 with pkgs.lib;
 let
