@@ -2,7 +2,8 @@
   pkgs ? import ./. {config.allowBroken = true;},
   maintainer ? "dawidd6",
 }:
-with pkgs.lib; let
+with pkgs.lib;
+let
   mypkgs =
     filterAttrs (
       name: value:

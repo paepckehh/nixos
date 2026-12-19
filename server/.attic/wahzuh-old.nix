@@ -3,7 +3,8 @@
   lib,
   ...
 }:
-with lib; let
+with lib;
+let
   version = "4.7.3";
   enable = true;
   ulimits = ["--ulimit" "memlock=-1:-1"];

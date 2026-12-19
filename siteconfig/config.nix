@@ -257,15 +257,19 @@ let
           "vm.unprivileged_userfaultfd" = 0;
           "vm.overcommit_memory" = 1;
         };
-        server = {
-          "net.core.bpf_jit_enable" = 0;
-          "kernel.user_ptrace" = 0;
-          "kernel.user_ptrace_self" = 0;
-          "kernel.yama.ptrace_scope" = 3;
-        };
-        client = {
-          "vm.swappiness" = 100;
-        };
+        server =
+          infra.kernel.sysctl.base
+          // {
+            "net.core.bpf_jit_enable" = 0;
+            "kernel.user_ptrace" = 0;
+            "kernel.user_ptrace_self" = 0;
+            "kernel.yama.ptrace_scope" = 3;
+          };
+        client =
+          infra.kernel.sysctl.base
+          // {
+            "vm.swappiness" = 100;
+          };
       };
     };
     wg.ts.create = "2026-05-14T00:00:00+00:00";

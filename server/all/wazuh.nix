@@ -1,5 +1,6 @@
 {lib, ...}:
-with lib; let
+with lib;
+let
   ########################################
   # HOW TO SETUP WAZUH IN 6 SIMPLE STEPS #
   ########################################

@@ -4,7 +4,8 @@
   lib,
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.services.samba;
   samba = cfg.package;
   nssModulesPath = config.system.nssModules.path;

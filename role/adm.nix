@@ -18,6 +18,7 @@
     ../client/addOpenSnitch-addDev.nix
     ../packages/devops.nix
   ];
+
   ##############
   #-=# BOOT #=-#
   ##############
@@ -26,6 +27,7 @@
     kernelModules = infra.kernel.whitelist.client ++ ["wireguard"];
     kernelParams = infra.kernel.params.client;
     supportedFilesystems = infra.kernel.fs.client;
+    kernel.sysctl = infra.kernel.sysctl.client;
     initrd.availableKernelModules = infra.kernel.whitelist.client;
     loader.systemd-boot.memtest86 = {
       enable = true;

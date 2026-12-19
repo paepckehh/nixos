@@ -76,6 +76,18 @@
         editor = lib.mkForce false;
       };
     };
+    kernel.sysfs.kernel.mm.transparent_hugepage = {
+      enabled = "always";
+      defrag = "defer+madvise";
+      shmem_enabled = "within_size";
+      "hugepages-16kB".enabled = "always";
+      "hugepages-32kB".enabled = "always";
+      "hugepages-64kB".enabled = "always";
+      "hugepages-128kB".enabled = "always";
+      "hugepages-256kB".enabled = "always";
+      "hugepages-512kB".enabled = "always";
+      "hugepages-1024kB".enabled = "always";
+    };
     tmp = {
       cleanOnBoot = true;
       tmpfsHugeMemoryPages = "within_size";

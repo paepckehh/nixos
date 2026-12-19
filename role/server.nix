@@ -31,6 +31,7 @@
   ##############
   #-=# BOOT #=-#
   ##############
+  # boot.sysctl = infra.kernel.sysctl.server;
   boot = {
     kernelModules = infra.kernel.whitelist.server;
     kernelParams = infra.kernel.params.server;
