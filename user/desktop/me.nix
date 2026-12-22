@@ -25,6 +25,7 @@
   #-=# ENVIRONMENT #=-#
   #####################
   environment.systemPackages = with pkgs; [
+    remmina
     libreoffice
     hunspell
     hyphenDicts.en_US
@@ -44,7 +45,7 @@
     home = {
       file.".face".source = ../../shared/brand/me.jpg;
       packages = with pkgs; [
-        gnomeExtensions.brightness-control-using-ddcutil
+        gnomeExtensions.appindicator
         gnomeExtensions.clipboard-indicator
         gnomeExtensions.dash-to-panel
         gnomeExtensions.vitals
@@ -73,7 +74,7 @@
         "org/gnome/shell" = {
           disable-user-extensions = false;
           enabled-extensions = with pkgs.gnomeExtensions; [
-            brightness-control-using-ddcutil.extensionUuid
+            appindicator.extensionUuid
             clipboard-indicator.extensionUuid
             dash-to-panel.extensionUuid
             vitals.extensionUuid
@@ -200,7 +201,7 @@
       };
     };
     services = {
-      remmina.enable = true;
+      remmina.enable = false;
       network-manager-applet.enable = true;
     };
   };

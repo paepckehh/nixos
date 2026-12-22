@@ -28,11 +28,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797487853,
-        "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
+        "lastModified": 1797831594,
+        "narHash": "sha256-g3pRPnE1Tp53eoaaEpDQSryDX2CSKh25rW2f+Hz+l78=",
         "ref": "master",
-        "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
-        "revCount": 1431,
+        "rev": "3e14a26897708a94c42a5ffdf1a5b5b20a46138f",
+        "revCount": 1433,
         "type": "git",
         "url": "https://git-mirror.home.corp/nix-community/disko"
       },
@@ -49,11 +49,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797701612,
-        "narHash": "sha256-vsrt3LMW0FZYh1oYJD2IWq3IHsS3ec9Js1DhaBrWd3U=",
+        "lastModified": 1797920665,
+        "narHash": "sha256-yZuW6rHmTeupJsav/wrLQDd98EelpRHY67BN71h4G/A=",
         "ref": "master",
-        "rev": "3c830b3ed879d0919da958ec9f3e30ab54e736bc",
-        "revCount": 7706,
+        "rev": "69436795f4d77a0db0af50be012a19f746a44517",
+        "revCount": 7710,
         "type": "git",
         "url": "https://git-mirror.home.corp/nix-community/home-manager"
       },
