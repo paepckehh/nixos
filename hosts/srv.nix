@@ -17,7 +17,8 @@
     ../person/desktop/mpaepcke.nix
     ../packages/base.nix
     ../packages/devops.nix
-    ../packages/desktop/gnome.nix
+    ../package/desktop/cosmic.nix
+    # ../packages/desktop/gnome.nix
     ../server/dns/bind.nix
     ../server/infra/ncps.nix
     ../server/infra/git-mirror-scripts.nix
