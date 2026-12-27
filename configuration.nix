@@ -7,6 +7,10 @@
   self,
   ...
 }: {
+  ################
+  #-=# BUGFIX #=-#
+  ################
+  nixpkgs.overlays = [bugfix.nix];
   #############
   #-=# NIX #=-#
   #############
@@ -63,6 +67,7 @@
     supportedFilesystems = infra.kernel.fs.base;
     initrd = {
       availableKernelModules = infra.kernel.whitelist.base;
+      compress = "zstd";
       supportedFilesystems = infra.kernel.fs.base;
       luks.mitigateDMAAttacks = lib.mkForce true;
       systemd.emergencyAccess = lib.mkForce false;
@@ -388,6 +393,10 @@
       enable = true;
       interval = "weekly";
     };
+    udev.extraRules = ''
+      KERNEL=="ttyUSB*", SUBSYSTEM=="tty", GROUP="dialout", MODE="0660"
+      KERNEL=="ttyACM*", SUBSYSTEM=="tty", GROUP="dialout", MODE="0660"
+    '';
     openssh = {
       enable = lib.mkDefault false;
       settings = infra.sshd.settings;

@@ -17,8 +17,7 @@
     ../person/desktop/mpaepcke.nix
     ../packages/base.nix
     ../packages/devops.nix
-    ../package/desktop/cosmic.nix
-    # ../packages/desktop/gnome.nix
+    ../packages/desktop/gnome.nix
     ../server/dns/bind.nix
     ../server/infra/ncps.nix
     ../server/infra/git-mirror-scripts.nix
@@ -28,6 +27,7 @@
     ../server/pki/small-step.nix
     ../server/portal/portal-start.nix
     ../server/webapp/res.nix
+    # ../packages/desktop/cosmic.nix
     # ../server/iam/authelia.nix
     # ../server/iam/lldap.nix
     # ../server/lora/meshtastic-web.nix

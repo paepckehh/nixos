@@ -26,7 +26,7 @@
       createHome = true;
       isNormalUser = true;
       shell = pkgs.fish;
-      extraGroups = ["users" "wheel" "backup" "networkmanager" "audio" "input" "video"];
+      extraGroups = ["users" "wheel" "backup" "networkmanager" "audio" "input" "video" "dialout"];
       openssh.authorizedKeys.keys = lib.mkDefault ["ssh-ed25519 AAA-#locked#-"];
     };
     groups.me = {};

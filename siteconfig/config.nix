@@ -167,7 +167,7 @@ let
     };
     kernel = {
       fs = {
-        base = ["ext4" "overlayfs" "tmpfs"];
+        base = ["ext4" "overlayfs" "tmpfs" "cp210x"];
         client = infra.kernel.fs.base ++ ["exfat" "vfat"];
         server = infra.kernel.fs.base ++ [];
       };
@@ -225,6 +225,7 @@ let
           "abi.vsyscall32" = 0;
           "net.core.rmem_max" = 16777216;
           "net.core.wmem_max" = 16777216;
+          "net.core.default_qdisc" = "fq";
           "net.ipv4.conf.all.accept_redirects" = 0;
           "net.ipv4.conf.all.secure_redirects" = 0;
           "net.ipv4.conf.all.rp_filter" = 1;
@@ -237,6 +238,7 @@ let
           "net.ipv4.icmp_echo_ignore_broadcasts" = 1;
           "net.ipv4.icmp_ignore_bogus_error_responses" = 1;
           "net.ipv4.ip_forward" = 0;
+          "net.ipv4.tcp_congestion_control" = "bbr";
           "net.ipv4.tcp_fastopen" = 3;
           "net.ipv4.tcp_rfc1337" = 1;
           "net.ipv4.tcp_syncookies" = 1;
@@ -260,6 +262,7 @@ let
         server =
           infra.kernel.sysctl.base
           // {
+            "net.ipv4.ip_forward" = 1;
             "net.core.bpf_jit_enable" = 0;
             "kernel.user_ptrace" = 0;
             "kernel.user_ptrace_self" = 0;
@@ -269,6 +272,7 @@ let
           infra.kernel.sysctl.base
           // {
             "vm.swappiness" = 100;
+            "vm.page-cluster" = 0;
           };
       };
     };
